@@ -148,7 +148,7 @@ public class CheckerUiTest {
         ActivityController<MainActivity> ctrl = Robolectric.buildActivity(MainActivity.class).setup();
         MainActivity act = ctrl.get();
         assertEquals("체커", act.getString(R.string.app_name));
-        assertEquals("9.5.6", MainActivity.VERSION);
+        assertEquals("9.5 A1A1", MainActivity.VERSION);
         saveShot(act.root, 1236, 2745, "phone-home.png");
 
         act.dock.select(1, false);
@@ -221,5 +221,38 @@ public class CheckerUiTest {
             MainActivity.readBoundedUtf8(new java.io.ByteArrayInputStream(big), 64);
             fail("Expected size limit rejection");
         } catch (IllegalStateException expected) {}
+    }
+
+    @Test @Config(qualifiers = "ko-rKR-w412dp-h915dp-xxhdpi")
+    public void liquidGlassWidgetRenders() throws Exception {
+        Context base = RuntimeEnvironment.getApplication();
+        for (boolean night : new boolean[]{false, true}) {
+            android.content.res.Configuration cfg =
+                    new android.content.res.Configuration(base.getResources().getConfiguration());
+            cfg.uiMode = (cfg.uiMode & ~android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                    | (night ? android.content.res.Configuration.UI_MODE_NIGHT_YES
+                             : android.content.res.Configuration.UI_MODE_NIGHT_NO);
+            Context themed = base.createConfigurationContext(cfg);
+
+            android.widget.FrameLayout wall = new android.widget.FrameLayout(themed);
+            wall.setBackground(new android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                    night ? new int[]{0xFF0E1324, 0xFF1F1638, 0xFF0B2239}
+                          : new int[]{0xFF7FA8FF, 0xFFB892FF, 0xFFF4B6D6}));
+            int pad = Math.round(20 * themed.getResources().getDisplayMetrics().density);
+            wall.setPadding(pad, pad, pad, pad);
+
+            RemoteViews rv = CheckerWidget.build(themed);
+            assertNotNull(rv);
+            View applied = rv.apply(themed, wall);
+            assertNotNull(applied);
+            assertNotNull(applied.findViewById(R.id.w_root));
+            assertNotNull(applied.findViewById(R.id.w_row1));
+            assertNotNull(applied.findViewById(R.id.w_add));
+            wall.addView(applied, new android.widget.FrameLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+            saveShot(wall, 1080, 540, night ? "widget-checker-dark.png" : "widget-checker-light.png");
+        }
     }
 }

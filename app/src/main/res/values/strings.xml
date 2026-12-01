@@ -13,8 +13,10 @@
     <string name="mark_paid">결제 확인</string>
     <string name="channel_billing">결제 알림</string>
     <string name="channel_billing_desc">구독·고정지출 결제일 전에 알려 줍니다</string>
-    <string name="w_checked">확인한 결제 %1$s</string>
+    <string name="w_checked">확인 %1$s</string>
     <string name="w_empty">예정된 결제가 없어요</string>
+    <string name="widget_add">+ 추가</string>
+    <string name="widget_month_label">이번 달 고정지출</string>
     <string name="accent_blue">블루</string>
     <string name="accent_red">레드</string>
     <string name="accent_violet">바이올렛</string>

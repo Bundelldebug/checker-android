@@ -35,7 +35,7 @@ import java.util.List;
  * phone · unfolded foldable · tablet responsive layouts.
  */
 public final class MainActivity extends Activity implements Dock.Listener, Header.Listener {
-    static final String VERSION = "9.5.6";
+    static final String VERSION = "9.5 A1A1";
     static final int MAX_IMPORT_BYTES = 4 * 1024 * 1024;
     private static final java.util.concurrent.ExecutorService SYNC_EXEC = java.util.concurrent.Executors.newSingleThreadExecutor();
 
@@ -162,6 +162,10 @@ public final class MainActivity extends Activity implements Dock.Listener, Heade
 
     private void handleIntent(Intent i) {
         if (i == null) return;
+        if (i.getBooleanExtra("open_add", false)) {
+            root.post(() -> Pages.openEditor(this, null, null));
+            return;
+        }
         String id = i.getStringExtra("sub_id");
         if (id == null) return;
         Store.Sub s = Store.find(id);

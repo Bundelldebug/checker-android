@@ -5,11 +5,11 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Centered well inside One UI 72dp squircle (x:33..75, y:33..75) -->
+    <!-- Centered well inside Squircle 72dp squircle (x:33..75, y:33..75) -->
     <!-- Soft drop shadow -->
     <path android:fillColor="#26064A37"
         android:pathData="M42,37h24a9,9 0 0 1 9,9v21a9,9 0 0 1 -9,9h-24a9,9 0 0 1 -9,-9v-21a9,9 0 0 1 9,-9z" />
-    <!-- Layered frosted back card (One UI depth) -->
+    <!-- Layered frosted back card (Squircle depth) -->
     <path android:fillColor="#5CE4FFF2"
         android:pathData="M45,32h18a8,8 0 0 1 8,8v18a8,8 0 0 1 -8,8h-18a8,8 0 0 1 -8,-8v-18a8,8 0 0 1 8,-8z" />
     <!-- Main glossy white billing card -->
