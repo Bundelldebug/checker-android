@@ -947,9 +947,11 @@ final class Pages {
         TextView cycLbl = Ui.text(m, "결제 주기", 13, Ui.semibold, Ui.text2());
         cycLbl.setPadding(Ui.dp(4), Ui.dp(6), 0, Ui.dp(4));
         form.addView(cycLbl);
+        LinearLayout everyWrap = new LinearLayout(m);
+        everyWrap.setOrientation(LinearLayout.VERTICAL);
         EditText everyEt = Widgets.formField(m, "반복 간격 (일)", "예: 30 (30일마다)",
-                String.valueOf(Math.max(1, work.every)), InputType.TYPE_CLASS_NUMBER, form);
-        View everyWrap = (View) everyEt.getParent();
+                String.valueOf(Math.max(1, work.every)), InputType.TYPE_CLASS_NUMBER, everyWrap);
+        form.addView(everyWrap, Widgets.MW);
         everyWrap.setVisibility(selCycle[0] == Store.DAYS ? View.VISIBLE : View.GONE);
         Widgets.Chips cycChips = new Widgets.Chips(m, cycleLabels, selCycle[0], idx -> {
             selCycle[0] = idx;

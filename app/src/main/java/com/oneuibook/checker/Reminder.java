@@ -116,16 +116,36 @@ public final class Reminder extends BroadcastReceiver {
         PendingIntent pp = PendingIntent.getBroadcast(c, nid, paid, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         String text = Store.amount(d.sub) + (d.sub.currency.equals("KRW") ? "" : " (약 " + Store.won(Store.krw(d.sub)) + ")")
                 + " · " + Store.dateLabel(d.date) + (d.sub.payment.isEmpty() ? "" : " · " + d.sub.payment);
-        Notification nb = new Notification.Builder(c, CHANNEL)
+        String shortChip = (days == 0 ? "오늘" : "D-" + days) + " · " + Store.amount(d.sub);
+        android.os.Bundle extras = new android.os.Bundle();
+        extras.putBoolean("android.requestPromotedOngoing", true);
+        extras.putString("android.shortCriticalText", shortChip);
+        Notification.Builder nb = new Notification.Builder(c, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_checker)
                 .setContentTitle(title(d, days))
                 .setContentText(text)
                 .setColor(d.sub.color)
-                .setCategory(Notification.CATEGORY_REMINDER)
-                .setAutoCancel(true)
+                .setColorized(true)
+                .setCategory(Notification.CATEGORY_EVENT)
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
+                .setOngoing(true)
+                .setShowWhen(true)
+                .setAutoCancel(false)
                 .setContentIntent(po)
-                .addAction(new Notification.Action.Builder(null, c.getString(R.string.mark_paid), pp).build())
-                .build();
-        try { nm.notify(nid, nb); } catch (SecurityException ignored) {}
+                .addExtras(extras)
+                .addAction(new Notification.Action.Builder(null, c.getString(R.string.mark_paid), pp).build());
+        try {
+            Class<?> psCls = Class.forName("android.app.Notification$ProgressStyle");
+            Object ps = psCls.getDeclaredConstructor().newInstance();
+            int prog = days <= 0 ? 100 : (int) Math.max(10, Math.min(90, 100 - days * 15));
+            psCls.getMethod("setProgress", int.class).invoke(ps, prog);
+            nb.setStyle((Notification.Style) ps);
+        } catch (Throwable ignored) {
+            nb.setStyle(new Notification.BigTextStyle().bigText(text));
+        }
+        try {
+            Notification.Builder.class.getMethod("setShortCriticalText", CharSequence.class).invoke(nb, shortChip);
+        } catch (Throwable ignored) {}
+        try { nm.notify(nid, nb.build()); } catch (SecurityException ignored) {}
     }
 }

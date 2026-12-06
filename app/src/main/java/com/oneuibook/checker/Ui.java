@@ -25,6 +25,7 @@ final class Ui {
     static float fontScale = 1f;
     static boolean dark;
     static boolean glass = true;
+    static boolean eStyle;
     static int screenW, screenH;
     static int statusInset, navInset, imeInset, cutoutLeft, cutoutRight;
 
@@ -67,16 +68,24 @@ final class Ui {
         fontScale = Math.min(1.3f, c.getResources().getConfiguration().fontScale);
         screenW = c.getResources().getDisplayMetrics().widthPixels;
         screenH = c.getResources().getDisplayMetrics().heightPixels;
+        String style = p.getString("ui_style", p.getString("player_style", "prism"));
+        eStyle = "google".equals(style);
+        gStyle = "oneui".equals(style) || eStyle;
         String theme = p.getString("theme", "system");
         if ("dark".equals(theme)) dark = true;
         else if ("light".equals(theme)) dark = false;
+        else if (eStyle) dark = true;
         else dark = (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         glass = p.getBoolean("glass", true);
         glassT = readGlassT(p);
         unfoldTablet = "tablet".equals(p.getString("unfold_ui", "fold"));
-        gStyle = "oneui".equals(p.getString("ui_style", p.getString("player_style", "prism")));
-        ACCENT = resolveAccent(c, accentKey(p));
+        ACCENT = eStyle ? (dark ? 0xFF4C8DF6 : 0xFF0B57D0) : resolveAccent(c, accentKey(p));
         Typeface base = Typeface.SANS_SERIF;
+        if (eStyle) {
+            Typeface gs = Typeface.create("google-sans-flex", Typeface.NORMAL);
+            if (gs == null || gs.equals(Typeface.DEFAULT)) gs = Typeface.create("google-sans", Typeface.NORMAL);
+            if (gs != null && !gs.equals(Typeface.DEFAULT)) base = gs;
+        }
         regular = Typeface.create(base, 400, false);
         medium = Typeface.create(base, 500, false);
         semibold = Typeface.create(base, 600, false);

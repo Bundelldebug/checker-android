@@ -134,12 +134,14 @@ final class Settings {
                         main.refreshAppearance();
                     }));
 
-            String[] styles = {"글래스 (A)", "블러 (G)"};
-            int stIdx = Ui.gStyle ? 1 : 0;
-            gApp.row(Icons.INFO, 0xFF14B8A6, "글래스 스타일", styles[stIdx], true, v ->
-                    Widgets.pickSheet(main, v, "글래스 스타일", styles, stIdx, idx -> {
-                        p.edit().putString("ui_style", idx == 1 ? "oneui" : "prism").apply();
+            String[] styles = {"글래스 (A)", "블러 (G)", "안드로이드 스타일"};
+            int stIdx = Ui.eStyle ? 2 : (Ui.gStyle ? 1 : 0);
+            gApp.row(Icons.INFO, 0xFF14B8A6, "디자인 스타일", styles[stIdx], true, v ->
+                    Widgets.pickSheet(main, v, "디자인 스타일", styles, stIdx, idx -> {
+                        String val = idx == 2 ? "google" : (idx == 1 ? "oneui" : "prism");
+                        p.edit().putString("ui_style", val).apply();
                         Ui.init(main, p);
+                        CheckerWidget.updateAll(main);
                         main.refreshAppearance();
                     }));
 
